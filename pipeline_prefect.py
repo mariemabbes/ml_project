@@ -10,6 +10,7 @@ Exemples :
 """
 
 import argparse
+import os
 import subprocess
 import sys
 
@@ -25,6 +26,7 @@ from model_pipeline import (
 
 DATA_PATH = "Churn_Modelling.csv"
 MODEL_PATH = "classifier.joblib"
+REPO_URL = "https://github.com/mariemabbes/ml_project.git"
 
 # On ne cible que nos fichiers (sinon venv/ serait scanné : très lent)
 FILES = ["model_pipeline.py", "main.py", "pipeline_prefect.py"]
@@ -37,8 +39,18 @@ def run_cmd(cmd):
 
 
 # ---------------------------------------------------------------
-# TASKS : dépendances et suivi du code
+# TASKS : récupération du projet, dépendances et suivi du code
 # ---------------------------------------------------------------
+@task(name="Récupérer le projet (git)")
+def fetch_project():
+    if os.path.isdir(".git"):
+        # Le projet est déjà là : on récupère les dernières modifications
+        run_cmd(["git", "pull", "--ff-only"])
+    else:
+        # Sinon on clone le repo distant
+        run_cmd(["git", "clone", REPO_URL, "ml_project_clone"])
+
+
 @task(name="Installer les dépendances")
 def install_dependencies():
     run_cmd([sys.executable, "-m", "pip", "install", "-r", "requirements.txt"])
@@ -126,6 +138,8 @@ def evaluate_flow():
 
 @flow(name="all")
 def all_flow():
+    # Première étape : récupérer le projet depuis le repo distant
+    fetch_project()
     # Étapes de suivi du code AVANT la préparation des données
     code_flow()
     X_train, X_test, y_train, y_test = prepare_data_task()
