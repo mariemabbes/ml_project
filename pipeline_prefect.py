@@ -105,6 +105,23 @@ def evaluate_model_task(model, X_test, y_test):
     return evaluate_model(model, X_test, y_test)
 
 
+@task(name="Lancer l'API FastAPI")
+def start_api():
+    run_cmd(
+        [
+            sys.executable,
+            "-m",
+            "uvicorn",
+            "app:app",
+            "--reload",
+            "--host",
+            "0.0.0.0",
+            "--port",
+            "8000",
+        ]
+    )
+
+
 # ---------------------------------------------------------------
 # FLOWS
 # ---------------------------------------------------------------
@@ -148,6 +165,11 @@ def all_flow():
     evaluate_model_task(model, X_test, y_test)
 
 
+@flow(name="api")
+def api_flow():
+    start_api()
+
+
 FLOWS = {
     "install": install_flow,
     "code": code_flow,
@@ -155,6 +177,7 @@ FLOWS = {
     "entrainement": train_flow,
     "evaluate": evaluate_flow,
     "all": all_flow,
+    "api": api_flow,
 }
 
 

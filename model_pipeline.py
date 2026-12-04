@@ -119,3 +119,87 @@ def load_model(path="classifier.joblib"):
     model = joblib.load(path)
     print(f"Modèle chargé depuis : {path}")
     return model
+
+
+def predict(model, features):
+    """
+    Effectue une prédiction à partir de caractéristiques brutes.
+
+    Args:
+        model: modèle entraîné
+        features (dict): caractéristiques d'un client (Gender: "Male"/"Female" ou 1/0)
+
+    Returns:
+        int: 0 (le client reste) ou 1 (le client part)
+    """
+    columns = [
+        "CreditScore",
+        "Gender",
+        "Age",
+        "Tenure",
+        "Balance",
+        "NumOfProducts",
+        "HasCrCard",
+        "IsActiveMember",
+        "EstimatedSalary",
+    ]
+
+    data = dict(features)
+
+    # Même encodage que prepare_data : Female -> 0, Male -> 1
+    if isinstance(data.get("Gender"), str):
+        gender_map = {"female": 0, "male": 1}
+        key = data["Gender"].strip().lower()
+        if key not in gender_map:
+            raise ValueError("Gender doit être 'Male' ou 'Female'")
+        data["Gender"] = gender_map[key]
+
+    missing = [c for c in columns if c not in data]
+    if missing:
+        raise ValueError(f"Colonnes manquantes : {missing}")
+
+    # Garder uniquement les colonnes du modèle, dans le bon ordre
+    df = pd.DataFrame([data])[columns]
+    return int(model.predict(df)[0])
+
+
+def predict(model, features):
+    """
+    Effectue une prédiction à partir de caractéristiques brutes.
+
+    Args:
+        model: modèle entraîné
+        features (dict): caractéristiques d'un client (Gender: "Male"/"Female" ou 1/0)
+
+    Returns:
+        int: 0 (le client reste) ou 1 (le client part)
+    """
+    columns = [
+        "CreditScore",
+        "Gender",
+        "Age",
+        "Tenure",
+        "Balance",
+        "NumOfProducts",
+        "HasCrCard",
+        "IsActiveMember",
+        "EstimatedSalary",
+    ]
+
+    data = dict(features)
+
+    # Même encodage que prepare_data : Female -> 0, Male -> 1
+    if isinstance(data.get("Gender"), str):
+        gender_map = {"female": 0, "male": 1}
+        key = data["Gender"].strip().lower()
+        if key not in gender_map:
+            raise ValueError("Gender doit être 'Male' ou 'Female'")
+        data["Gender"] = gender_map[key]
+
+    missing = [c for c in columns if c not in data]
+    if missing:
+        raise ValueError(f"Colonnes manquantes : {missing}")
+
+    # Garder uniquement les colonnes du modèle, dans le bon ordre
+    df = pd.DataFrame([data])[columns]
+    return int(model.predict(df)[0])
